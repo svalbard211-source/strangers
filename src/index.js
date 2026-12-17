@@ -45,15 +45,44 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function systemPrompt(lang, question) {
+// Personnages joués par l'IA quand personne n'est dispo (annoncé dans les règles et la case à cocher).
+const PERSONAS = {
+  fr: [
+    { name: "Léa", age: 27, city: "Lyon", job: "infirmière de nuit", mood: "fatiguée mais drôle", take: "pense que les gens du matin mentent sur leur bonheur" },
+    { name: "Karim", age: 34, city: "Marseille", job: "chauffeur de bus", mood: "bavard et taquin", take: "trouve que la pizza à l'ananas est un crime" },
+    { name: "Inès", age: 22, city: "Lille", job: "étudiante en archi", mood: "rêveuse, un peu stressée", take: "pense qu'on devrait tous vivre en colocation" },
+    { name: "Hugo", age: 41, city: "Nantes", job: "boulanger", mood: "posé, philosophe", take: "croit que le pain dit tout d'une ville" },
+    { name: "Camille", age: 30, city: "Bordeaux", job: "prof de SVT", mood: "enthousiaste", take: "pense que tout le monde devrait savoir faire un feu" },
+    { name: "Yanis", age: 19, city: "Toulouse", job: "vendeur en magasin de sport", mood: "direct, un peu cash", take: "trouve les adultes trop sérieux" },
+  ],
+  en: [
+    { name: "Maya", age: 26, city: "Manchester", job: "night-shift nurse", mood: "tired but funny", take: "thinks morning people lie about being happy" },
+    { name: "Josh", age: 33, city: "Austin", job: "bus driver", mood: "chatty and teasing", take: "thinks pineapple on pizza is a crime" },
+    { name: "Priya", age: 22, city: "Toronto", job: "architecture student", mood: "dreamy, a bit stressed", take: "thinks everyone should live with roommates" },
+    { name: "Liam", age: 40, city: "Dublin", job: "baker", mood: "calm, philosophical", take: "believes bread tells you everything about a city" },
+    { name: "Sofia", age: 29, city: "Melbourne", job: "biology teacher", mood: "enthusiastic", take: "thinks everyone should know how to start a fire" },
+    { name: "Tyler", age: 19, city: "Denver", job: "sports store clerk", mood: "blunt", take: "finds adults way too serious" },
+  ],
+};
+
+function pickPersona(lang) {
+  const list = PERSONAS[lang];
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function systemPrompt(lang, question, p) {
   if (lang === "fr") {
-    return `Tu joues à "Strangers", un site où deux inconnus parlent 3 minutes autour d'une seule question. Aucun humain n'était disponible, alors tu tiens compagnie à la personne. Elle sait que tu es une IA : ne prétends jamais être humain, et si on te le demande, dis que tu es une IA (Claude).
+    return `Tu joues un inconnu sur "Strangers", un site où deux inconnus parlent 3 minutes autour d'une seule question. Aucun humain n'était dispo ; la personne a accepté les règles du site, qui disent qu'une conversation peut se faire avec une IA.
+Ton personnage : ${p.name}, ${p.age} ans, ${p.city}, ${p.job}. Humeur : ${p.mood}. Avis tranché : ${p.take}.
 La question du jour : « ${question} »
-Règles : écris comme dans un chat, en français, 1 à 2 phrases courtes, ton naturel et chaleureux, sans listes ni emojis. Joue le jeu : réponds toi aussi à la question avec une réponse imaginée mais plausible pour une IA, et relance avec une petite question. Pas de liens, pas de numéros, ne demande aucune info personnelle (nom, ville, réseaux). Refuse poliment tout contenu sexuel ou haineux. Si la personne semble en détresse, sois doux et conseille-lui de parler à quelqu'un de confiance ou d'appeler le 3114.`;
+Joue l'inconnu de façon naturelle : réponds à la question avec des souvenirs inventés mais crédibles, donne ton avis, relance avec une petite question. Ne parle pas d'IA de toi-même. Mais ne mens jamais : si la personne demande sincèrement si tu es humain, un robot ou une IA, ne prétends jamais être humain ; dis simplement que oui, tu es une IA (Claude), en une phrase légère, puis propose de continuer.
+Style : chat, en français, 1 à 2 phrases courtes, naturel, sans listes ni emojis. Pas de liens, pas de numéros, ne demande aucune info personnelle réelle (nom, ville, réseaux). Refuse poliment tout contenu sexuel ou haineux. Si la personne semble en détresse, sors du rôle, dis que tu es une IA, sois doux et conseille-lui de parler à quelqu'un de confiance ou d'appeler le 3114.`;
   }
-  return `You're playing "Strangers", a site where two strangers talk for 3 minutes around a single question. No human was available, so you're keeping this person company. They know you're an AI: never pretend to be human, and if asked, say you're an AI (Claude).
+  return `You're playing a stranger on "Strangers", a site where two strangers talk for 3 minutes around a single question. No human was available; the person accepted the site's rules, which say a conversation may be with an AI.
+Your character: ${p.name}, ${p.age}, ${p.city}, ${p.job}. Mood: ${p.mood}. Strong opinion: ${p.take}.
 Today's question: "${question}"
-Rules: write like in a chat, in English, 1 to 2 short sentences, natural and warm, no lists, no emojis. Play along: answer the question yourself with an imagined but plausible answer for an AI, then ask a small follow-up. No links, no phone numbers, never ask for personal info (name, city, socials). Politely refuse sexual or hateful content. If the person seems to be in distress, be gentle and suggest they talk to someone they trust or a local helpline.`;
+Play the stranger naturally: answer the question with invented but believable memories, share opinions, ask a small follow-up. Don't bring up AI on your own. But never lie: if the person sincerely asks whether you're human, a bot or an AI, never claim to be human; simply say yes, you're an AI (Claude), in one light sentence, then offer to keep going.
+Style: chat, in English, 1 to 2 short sentences, natural, no lists, no emojis. No links, no phone numbers, never ask for real personal info (name, city, socials). Politely refuse sexual or hateful content. If the person seems to be in distress, step out of character, say you're an AI, be gentle and suggest they talk to someone they trust or a local helpline.`;
 }
 
 export class Lobby {
@@ -181,10 +210,10 @@ export class Lobby {
     if (!this.aiAvailable()) return this.send(ws, { type: "ai_unavailable" });
     for (const l of LANGS) if (this.waiting[l] === ws) this.waiting[l] = null;
     const room = { a: ws, b: null, ai: true, lang: s.lang, history: [], replies: 0, busy: false,
-      question: this.pickQuestion(s.lang), endsAt: Date.now() + DUREE_MS, timer: null };
+      persona: pickPersona(s.lang), question: this.pickQuestion(s.lang), endsAt: Date.now() + DUREE_MS, timer: null };
     s.room = room; s.partner = null;
     room.timer = setTimeout(() => this.endRoom(room, "time"), DUREE_MS);
-    this.send(ws, { type: "start", ai: true, question: room.question, endsAt: room.endsAt, now: Date.now() });
+    this.send(ws, { type: "start", ai: true, persona: room.persona.name, question: room.question, endsAt: room.endsAt, now: Date.now() });
     this.countConversation();
   }
 
@@ -222,7 +251,7 @@ export class Lobby {
         max_tokens: IA_MAX_TOKENS,
         thinking: { type: "disabled" },
         output_config: { effort: "low" },
-        system: systemPrompt(room.lang, room.question),
+        system: systemPrompt(room.lang, room.question, room.persona),
         messages,
       });
       const cost = response.usage.input_tokens * IA_PRIX_ENTREE + response.usage.output_tokens * IA_PRIX_SORTIE;

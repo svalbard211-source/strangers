@@ -87,3 +87,5 @@ h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(38px, 10vw, 5
 .rules h2 { font-family: var(--serif); margin: 20px 0; }
 .rules p { margin-bottom: 14px; }
 .rules .back { color: var(--accent); }
+.age .small { font-size: 13px; text-align: left; }
+.age a { color: inherit; }

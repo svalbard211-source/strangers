@@ -2,7 +2,7 @@
 
 Two strangers. One question. 3 minutes.
 
-A tiny web app: two people who don't know each other are matched at random, get one question, and chat by text for exactly 3 minutes. Then the conversation disappears. When nobody is around, you can talk with an AI (Claude), clearly labelled as an AI.
+A tiny web app: two people who don't know each other are matched at random, get one question, and chat by text for exactly 3 minutes. Then the conversation disappears. When nobody is around after a few seconds, the chat continues with an AI (Claude) playing a stranger. This is stated in the rules and on the consent checkbox, and the AI always admits it's an AI if asked.
 
 - French or English, picked from the browser language.
 - Text only. Links, phone numbers, social handles and slurs are blocked.

@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const T = window.T, LANG = window.LANG;
   const screens = ["home", "waiting", "chat", "end", "banned"];
-  const AI_OFFER_DELAY_MS = 6000;
+  const AI_AFTER_MS = 8000; // personne au bout de 8 s : on enchaîne sur l'IA
   let ws, endsAt = 0, tick, typingTimer, lastTyping = 0, inRoom = false, wantFind = false;
   let aiAvailable = false, isAi = false, offerTimer;
 
@@ -64,7 +64,7 @@
   function scheduleOffer() {
     clearTimeout(offerTimer);
     $("ai-offer").hidden = true;
-    offerTimer = setTimeout(() => { if (aiAvailable && !inRoom) $("ai-offer").hidden = false; }, AI_OFFER_DELAY_MS);
+    offerTimer = setTimeout(() => { if (aiAvailable && !inRoom && wantFind) { wantFind = false; send({ type: "ai" }); } }, AI_AFTER_MS);
   }
 
   function start(m) {
@@ -73,9 +73,9 @@
     const offset = Date.now() - m.now; endsAt = m.endsAt + offset;
     $("question").textContent = m.question;
     $("messages").innerHTML = "";
-    $("ai-badge").hidden = !isAi;
+    $("ai-badge").hidden = true;
     $("typing").textContent = isAi ? T.typing_ai : T.typing_human;
-    $("btn-report").hidden = isAi;
+    $("btn-report").hidden = false;
     add("info", isAi ? T.start_ai : T.start_human);
     show("chat");
     $("input").value = ""; $("input").focus();
@@ -105,7 +105,6 @@
   $("age").addEventListener("change", (e) => { $("btn-find").disabled = !e.target.checked; });
   $("btn-find").onclick = find;
   $("btn-again").onclick = find;
-  $("btn-ai").onclick = () => { wantFind = false; send({ type: "ai" }); };
   $("btn-cancel").onclick = () => { wantFind = false; clearTimeout(offerTimer); send({ type: "cancel" }); show("home"); };
   $("btn-leave").onclick = () => send({ type: "leave" });
   $("btn-report").onclick = () => {
@@ -126,7 +125,7 @@
   const demo = new URLSearchParams(location.search).get("demo");
   if (demo === "chat" || demo === "ai") {
     const q = LANG === "fr" ? "Quelle est la chose que tu n'as jamais osé dire à tes parents ?" : "What's the one thing you never dared tell your parents?";
-    start({ ai: demo === "ai", question: q, endsAt: Date.now() + 134000, now: Date.now() });
+    start({ ai: demo === "ai", persona: LANG === "fr" ? "Léa" : "Maya", question: q, endsAt: Date.now() + 134000, now: Date.now() });
     const lines = LANG === "fr"
       ? [["them", "Ouh, direct."], ["me", "Que j'avais arrêté la fac pendant six mois"], ["them", "Six mois ?? Ils n'ont rien vu ?"]]
       : [["them", "Wow, straight in."], ["me", "That I quit college for six months"], ["them", "Six months?? They never noticed?"]];
@@ -135,7 +134,6 @@
     return;
   }
   if (demo === "end") { inRoom = true; finish("time"); return; }
-  if (demo === "wait") { show("waiting"); $("ai-offer").hidden = false; return; }
 
   connect();
 })();
