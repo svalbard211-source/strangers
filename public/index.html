@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strangers · One question. 3 minutes.</title>
+<meta name="description" content="Talk for 3 minutes with a stranger, around a single question. Then the conversation disappears.">
+<meta name="theme-color" content="#141a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="brand"><a href="/">Strangers<span class="bdot"></span></a></header>
+<main id="app">
+
+  <!-- Accueil -->
+  <section id="home" class="screen active">
+    <h1 data-i18n="title"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <label class="age"><input type="checkbox" id="age"> <span data-i18n="age"></span></label>
+    <button id="btn-find" class="btn primary" disabled data-i18n="find"></button>
+    <p class="online"><span class="dot"></span><span id="stats">…</span></p>
+  </section>
+
+  <!-- Attente -->
+  <section id="waiting" class="screen">
+    <div class="pulse"></div>
+    <p class="big" data-i18n="searching"></p>
+    <p class="muted" data-i18n="keep_open"></p>
+    <div id="ai-offer" class="ai-offer" hidden>
+      <p class="muted" data-i18n="nobody"></p>
+      <button id="btn-ai" class="btn outline" data-i18n="talk_ai"></button>
+    </div>
+    <button id="btn-cancel" class="btn ghost" data-i18n="cancel"></button>
+  </section>
+
+  <!-- Conversation -->
+  <section id="chat" class="screen">
+    <header class="chat-top">
+      <div class="timer" id="timer"><svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="19"/><circle class="ring" id="ring" cx="22" cy="22" r="19"/></svg><span id="time">3:00</span></div>
+      <span id="ai-badge" class="ai-badge" hidden data-i18n="ai_badge"></span>
+      <button id="btn-leave" class="link" data-i18n="leave"></button>
+    </header>
+    <div class="question" id="question"></div>
+    <ol class="messages" id="messages" aria-live="polite"></ol>
+    <p class="typing" id="typing"></p>
+    <form id="form" class="composer" autocomplete="off">
+      <input id="input" maxlength="300" enterkeyhint="send">
+      <button class="send" aria-label="Send">&#x2192;</button>
+    </form>
+    <button id="btn-report" class="link report" data-i18n="report"></button>
+  </section>
+
+  <!-- Fin -->
+  <section id="end" class="screen">
+    <div class="timer done"><svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="19"/></svg><span>0:00</span></div>
+    <p class="big serif" id="end-title"></p>
+    <p class="muted" id="end-text"></p>
+    <button id="btn-again" class="btn primary" data-i18n="again"></button>
+  </section>
+
+  <!-- Bloqué -->
+  <section id="banned" class="screen">
+    <p class="big serif" data-i18n="banned_title"></p>
+    <p class="muted" data-i18n="banned_text"></p>
+  </section>
+
+  <p id="toast" class="toast"></p>
+</main>
+<footer class="foot"><span data-i18n="foot"></span> <a href="/rules.html" data-i18n="rules"></a></footer>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules · Strangers</title><link rel="stylesheet" href="/style.css"></head>
+<body><header class="brand"><a href="/">Strangers<span class="bdot"></span></a></header>
+<main id="app" class="rules">
+<div lang="fr">
+<h2>Les règles</h2>
+<p>Réservé aux personnes de 18 ans ou plus.</p>
+<p>Pas de liens, pas de numéros, pas de réseaux sociaux : vous restez inconnus, c'est le principe.</p>
+<p>Pas d'insultes, pas de harcèlement, pas de contenu sexuel. Le bouton « Signaler » coupe la conversation tout de suite. Après plusieurs signalements, une personne est bloquée 24 heures.</p>
+<p>Quand personne n'est disponible, tu peux parler avec une IA (Claude, d'Anthropic). C'est toujours écrit clairement : une IA n'est jamais présentée comme un humain. Tes messages à l'IA sont envoyés à Anthropic pour qu'elle réponde.</p>
+<p>Rien n'est enregistré : les messages passent d'un écran à l'autre et disparaissent. Nous ne gardons qu'une empreinte chiffrée de la connexion des personnes signalées, pendant 24 heures, pour pouvoir les bloquer.</p>
+</div>
+<div lang="en">
+<h2>The rules</h2>
+<p>For people aged 18 or older.</p>
+<p>No links, no numbers, no social media: you stay strangers, that's the whole point.</p>
+<p>No insults, no harassment, no sexual content. The "Report" button ends the conversation right away. After several reports, a person is blocked for 24 hours.</p>
+<p>When nobody is available, you can talk with an AI (Claude, by Anthropic). It is always clearly labelled: an AI is never presented as a human. Your messages to the AI are sent to Anthropic so it can reply.</p>
+<p>Nothing is stored: messages go from one screen to the other and disappear. We only keep a hashed fingerprint of reported people's connection, for 24 hours, so we can block them.</p>
+</div>
+<p><a href="/" class="back">← Strangers</a></p>
+</main>
+<script>
+  const fr = (navigator.language || "en").toLowerCase().startsWith("fr");
+  document.querySelector(fr ? '[lang="en"]' : '[lang="fr"]').remove();
+  document.documentElement.lang = fr ? "fr" : "en";
+</script>
+</body></html>
